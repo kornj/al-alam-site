@@ -102,7 +102,9 @@ let KEY=null;
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const useKey=async bytes=>KEY=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
 async function unpack(r){const b=new Uint8Array(await r.arrayBuffer()),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12));return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-const get=f=>C[f]||(C[f]=fetch(f).then(r=>{if(!r.ok)throw 0;return LOCK?unpack(r):r.json()}).catch(e=>{delete C[f];throw e}));
+/* the private preview may hold 512 files, so there the issues of a month share one file (pipeline/preview.py sets PACK) */
+const PACK=false,packed=f=>{const x=PACK&&f.match(/^(reprint\/)?d\/(\d{4}-\d\d)-\d\d\.json$/);return x&&`m/${x[1]?'r':'d'}-${x[2]}.json`};
+const get=f=>packed(f)?get(packed(f)).then(j=>{if(!j[f])throw 0;return j[f]}):C[f]||(C[f]=fetch(f).then(r=>{if(!r.ok)throw 0;return LOCK?unpack(r):r.json()}).catch(e=>{delete C[f];throw e}));
 const opens=async()=>{try{await get('index.json');return true}catch(e){return false}};
 async function unlock(){const at='key_'+LOCK.salt,start=()=>{frame();view()};
 try{if(localStorage[at]){await useKey(raw(localStorage[at]));if(await opens())return start()}}catch(e){}
