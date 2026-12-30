@@ -126,7 +126,7 @@ async function namedHere(d,k){const J=await persons(),el=$('named');if(!el||el.d
 if(here.length)el.innerHTML=`<p><b>${t('Named here')}:</b> `+here.map(p=>`<a href="${who(p[0])}">${esc(ar()?p[1][0]:p[0])}</a>`).join(' · ')+'</p>'}
 const size=l=>l?`<span class="tag">${t(l)}</span>`:'';
 const issueLinks=r=>[link(r[3],'Original scans on Internet Archive'),link(r[4],'Issue at the National Library of Israel')].filter(Boolean).join(' · ');
-const ttl=(en,a)=>ar()?(a||en):(en||a);
+const ttl=(en,a)=>(ar()?a||en:en||a)||'';
 /* readers write by email; nothing is collected by the site */
 const link2=(i,d,k)=>(X.site.public_url||location.href.split('#')[0])+'#a'+d+'.'+k;
 const mail=(label,subject,i,d,k)=>X.site.contact_email?`<a class="btn" href="mailto:${esc(X.site.contact_email)}?subject=${encodeURIComponent(subject+': '+(i.en||i.ar))}&body=${encodeURIComponent('\n\n'+link2(i,d,k))}">${label}</a>`:'';
